@@ -1,0 +1,44 @@
+# Installs HEXE from this tap on real Macs and uses it for a minute.
+name: Mac test
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  mac:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Intel, os: macos-15-intel }
+          - { name: Apple Silicon, os: macos-15 }
+    env:
+      HOMEBREW_NO_ANALYTICS: 1
+      HOMEBREW_NO_ENV_HINTS: 1
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install like a new user
+        run: |
+          sw_vers; uname -m
+          brew install w4tchd0ge/hexe/hexe
+          hexe --version
+          file "$(command -v hexe)"
+          brew test w4tchd0ge/hexe/hexe
+      - name: Use it in a terminal
+        env:
+          LANG: en_US.UTF-8
+          TERM: xterm-256color
+        run: |
+          command -v tmux || brew install tmux
+          bash test/smoke.sh
+      - name: Keep the screens
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screens-${{ matrix.name }}
+          path: screens
