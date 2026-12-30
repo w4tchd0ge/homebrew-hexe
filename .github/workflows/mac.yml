@@ -32,10 +32,10 @@ jobs:
       - name: Use it in a terminal
         env:
           LANG: en_US.UTF-8
-          TERM: xterm-256color
         run: |
-          command -v tmux || brew install tmux
-          bash test/smoke.sh
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet pyte==0.8.2
+          "$RUNNER_TEMP/venv/bin/python" test/smoke.py
       - name: Keep the screens
         if: always()
         uses: actions/upload-artifact@v4
